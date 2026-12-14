@@ -165,6 +165,8 @@ export function blocks(body) {
 }
 
 const hasOpen = (lines) => lines.some((l) => OPEN_RE.test(l));
+/** A ticked 🔁 line is a series waiting for todo-recur to re-open it (2026-12-04): archiving it ends the series. */
+export const holdsRecurring = (lines) => lines.some((l) => TICK_RE.test(l) && l.includes('🔁'));
 
 export function archiveName(today, dir = DEFAULTS.archiveDir) {
   const q = Math.floor(today.getUTCMonth() / 3) + 1;
@@ -224,6 +226,7 @@ function mergeStubs(bs, slug, file, extra, today) {
  *   whole sections with no open item (verbatim, prose included),
  *   `### ` subsections with no open item, inside a section that still has one,
  *   ticked top-level items (with their continuation lines) that hold no open sub-item.
+ * A ticked 🔁 line never moves, nor the section or subsection holding it: todo-recur re-opens it (2026-12-04).
  * @returns {{ todo: string, entries: Entry[], stats }}
  * Entry = { anchor, heading, intro, lines, kind: 'section'|'subsection'|'items'|'history', items }
  */
@@ -234,7 +237,7 @@ export function plan(todoText, today, cfg = DEFAULTS, archiveFile = archiveName(
   const stats = { sections: 0, subsections: 0, items: 0 };
   for (const sec of sections) {
     const slug = slugify(sec.heading);
-    if (!hasOpen(sec.body) && !pinned(sec, cfg)) {
+    if (!hasOpen(sec.body) && !holdsRecurring(sec.body) && !pinned(sec, cfg)) {
       entries.push({ kind: 'section', anchor: slug, heading: sec.heading, lines: trimTail(sec.body), items: sec.body.filter((l) => TICK_RE.test(l)).length });
       stats.sections++;
       continue;
@@ -243,7 +246,7 @@ export function plan(todoText, today, cfg = DEFAULTS, archiveFile = archiveName(
     const { head, parts } = splitAt(sec.body, 3);
     const body = [...head];
     for (const sub of parts) {
-      if (!hasOpen(sub.body) && !pinned(sub, cfg)) {
+      if (!hasOpen(sub.body) && !holdsRecurring(sub.body) && !pinned(sub, cfg)) {
         entries.push({ kind: 'subsection', anchor: slug, heading: sec.heading, lines: [sub.heading, ...trimTail(sub.body), ''], items: 0 });
         stats.subsections++;
         // keep the `---` that separated this section from the next one
@@ -251,7 +254,7 @@ export function plan(todoText, today, cfg = DEFAULTS, archiveFile = archiveName(
       } else body.push(sub.heading, ...sub.body);
     }
     const bs = blocks(body);
-    const moving = bs.filter((b) => b.kind === 'item' && b.checked && !hasOpen(b.lines) && tickIsOld(b.lines.join('\n'), today, cfg.keepDays));
+    const moving = bs.filter((b) => b.kind === 'item' && b.checked && !hasOpen(b.lines) && !holdsRecurring(b.lines) && tickIsOld(b.lines.join('\n'), today, cfg.keepDays));
     const stub = mergeStubs(bs, slug, archiveFile, moving.length ? { count: moving.length } : null, today);
     const out = [];
     let stubbed = false;
@@ -515,7 +518,7 @@ export function compact(todoText, today, cfg = DEFAULTS, archiveFile = archiveNa
         const t = b.lines.join('\n');
         const isProse = b.kind === 'line'
           ? t.trim() !== '' && t.trim() !== '---' && !/^#{3,} /.test(t) && !FENCE_RE.test(b.lines[0]) && !t.includes(KEEP_MARK)
-          : !b.open && !b.stub && !hasOpen(b.lines) && !t.includes(KEEP_MARK) && !b.lines.some((l) => FENCE_RE.test(l));
+          : !b.open && !b.stub && !hasOpen(b.lines) && !holdsRecurring(b.lines) && !t.includes(KEEP_MARK) && !b.lines.some((l) => FENCE_RE.test(l));
         if (!isProse || /<!--/.test(t) || judgeIds(t).size || needles.some((n) => n && t.includes(n))) continue;
         const d = newestDate(t) || secDate;
         if (d && iso(d) >= cutoff) continue;
