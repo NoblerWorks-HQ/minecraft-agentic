@@ -24,6 +24,13 @@ export function isAllowedRequest({ origin, host, bind = '127.0.0.1' }) {
   }
 }
 
+// The viewer's websocket upgrade (socket.io) gets the same Origin/Host check as a POST: a
+// browser sends Origin on a websocket handshake, so a cross-site page cannot open the tunnel.
+export function isAllowedUpgrade({ url, origin, host, bind = '127.0.0.1' }) {
+  if (!String(url || '').startsWith('/viewer/')) return false;
+  return isAllowedRequest({ origin, host, bind });
+}
+
 export function isJsonContentType(contentType) {
   return /^application\/json\b/i.test(String(contentType || '').trim());
 }

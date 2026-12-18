@@ -25,7 +25,7 @@ import { detectProvider, isLiveProvider, providerLabel, supportsVision } from '.
 import { listBuilds } from '../src/library/index.js';
 import { fillRegion as fill, fillPlan } from '../src/fill.js';
 import { Vec3 } from 'vec3';
-import { isAllowedRequest, isJsonContentType } from '../src/http-guard.js';
+import { isAllowedRequest, isAllowedUpgrade, isJsonContentType } from '../src/http-guard.js';
 
 const WEB_PORT = parseInt(process.env.WEB_PORT || '8080', 10);
 // Loopback only by default - the panel spends your model key. BIND=0.0.0.0 to open it to the LAN.
@@ -1038,7 +1038,7 @@ const server = http.createServer(async (req, res) => {
 // socket.io upgrades from HTTP polling to a websocket - tunnel those raw to the
 // viewer by replaying the upgrade request over a plain TCP pipe.
 server.on('upgrade', (req, socket, head) => {
-  if (!req.url.startsWith('/viewer/')) return socket.destroy();
+  if (!isAllowedUpgrade({ url: req.url, origin: req.headers.origin, host: req.headers.host, bind: WEB_BIND })) return socket.destroy();
   const upstream = net.connect(VIEWER_PORT, '127.0.0.1', () => {
     let raw = `${req.method} ${req.url} HTTP/1.1\r\n`;
     for (let i = 0; i < req.rawHeaders.length; i += 2) raw += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`;
