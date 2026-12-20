@@ -243,3 +243,11 @@ Read-only fleet audit (9 agents, nothing changed). Each line: effort S (<half da
 
 
 - [x] 2026-10-31 Develop on Node 24 (`.nvmrc`); CI matrix 22 + 24; `engines` floor raised from 20 (EOL 2026-04-30) to 22; README, SETUP, CONTRIBUTING, `scripts/setup.js` follow. `canvas` builds and loads on 24.
+
+<a id="security-audit-2026-12-16-low-findings-engineering-standardsdocssecurity-audit-verified-2026-12-16md"></a>
+
+## Security audit 2026-12-16 Low (findings `engineering-standards/docs/SECURITY-AUDIT-VERIFIED-2026-12-16.md`)
+
+- [x] 2026-12-18 "upgrade check": the web panel's websocket `upgrade` handler now runs the same Origin/Host guard as POSTs (`isAllowedUpgrade` in `src/http-guard.js`, tests in `test/http-guard.test.mjs`).
+
+- [x] 2026-12-18 `npm audit`: 6 advisories (engine.io, ws, minimatch, semver; 5 high) cleared in-range by lockfile bumps; `npm test` passes. No major bumps needed.
