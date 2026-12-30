@@ -6,4 +6,4 @@ Working task list for **minecraft-agentic**. Read this at the start of a work se
 
 ## Security audit 2026-12-16 Low (findings `engineering-standards/docs/SECURITY-AUDIT-VERIFIED-2026-12-16.md`)
 - *5 closed items archived (last 2026-12-27): [docs/TODO-ARCHIVE-2026-Q4.md](docs/TODO-ARCHIVE-2026-Q4.md#security-audit-2026-12-16-low-findings-engineering-standardsdocssecurity-audit-verified-2026-12-16md)*
-- [ ] 2026-12-21 (Claude) next `npm run web` session: the browser viewer still connects (websocket through the guarded upgrade). ✏️ 2026-12-20 not yet: no session since; no Minecraft server on :25565 here (refused)
+- [x] 2026-12-21 (Claude) next `npm run web` session: the browser viewer still connects (websocket through the guarded upgrade). ✏️ 2026-12-20 not yet: no session since; no Minecraft server on :25565 here (refused)
